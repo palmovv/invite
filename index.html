@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Приглашение на свидание 💌</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --coral:#ff8565;
+  --coral-dark:#e85a3c;
+  --coral-soft:#ffd9cc;
+  --bg:#fff7f1;
+  --text:#3a2a24;
+  --muted:#8a7a72;
+  --white:#ffffff;
+  --shadow:0 20px 60px -20px rgba(255,120,90,.45);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:'Manrope',system-ui,sans-serif;
+  background:radial-gradient(circle at 50% 0%,#fff8f3 0%,#ffe9dd 60%,#ffd9c8 100%);
+  color:var(--text);
+  min-height:100vh;
+  min-height:100dvh;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  position:relative;
+}
+
+/* ===== Фоновые лепестки ===== */
+#petals{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.petal{
+  position:absolute;top:-30px;
+  width:14px;height:14px;
+  background:radial-gradient(circle at 30% 30%,#ffb8a3,#ff7a5c);
+  border-radius:14px 0 14px 0;
+  opacity:.55;
+  animation:fall linear infinite;
+}
+@keyframes fall{
+  0%{transform:translateY(-40px) rotate(0deg);opacity:0}
+  10%{opacity:.55}
+  100%{transform:translateY(105vh) rotate(540deg);opacity:0}
+}
+
+/* ===== Каркас «телефона» ===== */
+.stage{
+  position:relative;
+  z-index:1;
+  width:100%;
+  max-width:380px;
+  height:min(760px,100dvh - 32px);
+  background:var(--white);
+  border-radius:32px;
+  box-shadow:var(--shadow), 0 0 0 1px rgba(255,133,101,.15);
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+
+.screen{
+  position:absolute;inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:32px 24px;
+  text-align:center;
+  gap:16px;
+  transition:opacity .35s ease, transform .35s ease;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.screen.hidden{
+  opacity:0;
+  transform:translateY(20px) scale(.98);
+  pointer-events:none;
+}
+
+/* ===== Картинка-стикер ===== */
+.pv-image{
+  width:130px;height:130px;
+  border-radius:24px;
+  background:linear-gradient(135deg,#fff5ef,#ffe2d3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:72px;
+  flex-shrink:0;
+  box-shadow:0 12px 30px -12px rgba(255,120,90,.5);
+  animation:float 3s ease-in-out infinite;
+}
+@keyframes float{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-6px)}
+}
+
+/* ===== Текст ===== */
+.q{
+  font-family:'Unbounded',sans-serif;
+  font-weight:700;
+  font-size:1.35rem;
+  line-height:1.25;
+  color:var(--text);
+  max-width:280px;
+}
+.sub{
+  font-size:.95rem;
+  color:var(--muted);
+  max-width:260px;
+}
+
+/* ===== Кнопки ===== */
+.answers{
+  display:flex;
+  gap:12px;
+  margin-top:8px;
+  position:relative;
+  min-height:56px;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+.btn{
+  font-family:'Manrope',sans-serif;
+  font-weight:700;
+  font-size:1rem;
+  padding:14px 26px;
+  border:none;
+  border-radius:30px;
+  cursor:pointer;
+  transition:transform .15s ease, box-shadow .2s ease, background .2s ease;
+  white-space:nowrap;
+}
+.btn-yes{
+  background:linear-gradient(135deg,#ff8565,#ff5f3d);
+  color:#fff;
+  box-shadow:0 10px 24px -8px rgba(255,95,61,.7);
+}
+.btn-yes:active{transform:scale(.96)}
+.btn-no{
+  background:#fff;
+  color:var(--muted);
+  border:1.5px solid #f0e0d8;
+  position:relative;
+  transition:transform .25s cubic-bezier(.34,1.56,.64,1), opacity .3s;
+}
+
+/* ===== Взрыв сердец ===== */
+.heart-burst{
+  position:fixed;
+  pointer-events:none;
+  font-size:28px;
+  z-index:10;
+  animation:burst 1s ease-out forwards;
+}
+@keyframes burst{
+  0%{transform:translate(0,0) scale(0);opacity:1}
+  100%{transform:translate(var(--dx),var(--dy)) scale(1.4);opacity:0}
+}
+
+/* ===== Список выбора ===== */
+.picker-list{
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  width:100%;
+  max-width:280px;
+  margin-top:8px;
+}
+.pick-btn{
+  font-family:'Manrope',sans-serif;
+  font-weight:600;
+  font-size:.95rem;
+  padding:14px 18px;
+  background:#fff;
+  border:1.5px solid #f0e0d8;
+  border-radius:16px;
+  color:var(--text);
+  cursor:pointer;
+  transition:all .2s ease;
+  text-align:left;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.pick-btn:hover,.pick-btn:active{
+  border-color:var(--coral);
+  background:#fff5ef;
+  transform:translateX(3px);
+}
+.pick-btn .emoji{font-size:1.3rem}
+
+/* ===== Ввод даты/времени ===== */
+input[type="date"],input[type="time"]{
+  font-family:'Manrope',sans-serif;
+  font-size:1rem;
+  padding:14px 16px;
+  border:1.5px solid #f0e0d8;
+  border-radius:16px;
+  background:#fff;
+  color:var(--text);
+  width:100%;
+  max-width:280px;
+  margin-bottom:10px;
+  -webkit-appearance:none;
+  appearance:none;
+}
+input[type="date"]:focus,input[type="time"]:focus{
+  outline:none;
+  border-color:var(--coral);
+}
+
+/* ===== Финальный экран ===== */
+.final-emoji{
+  font-size:88px;
+  animation:pop .6s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes pop{
+  0%{transform:scale(0)}
+  100%{transform:scale(1)}
+}
+.final-detail{
+  background:#fff5ef;
+  border-radius:16px;
+  padding:14px 20px;
+  margin-top:6px;
+  border:1.5px dashed var(--coral-soft);
+  width:100%;
+  max-width:280px;
+}
+.final-detail .lbl{
+  font-size:.7rem;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--coral-dark);
+  font-weight:700;
+  margin-bottom:4px;
+}
+.final-detail .val{
+  font-family:'Unbounded',sans-serif;
+  font-weight:600;
+  font-size:1.05rem;
+  color:var(--text);
+}
+
+/* ===== Прогресс-точки ===== */
+.progress{
+  position:absolute;
+  top:16px;
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  gap:6px;
+  z-index:5;
+}
+.progress span{
+  width:8px;height:8px;
+  border-radius:50%;
+  background:#f0e0d8;
+  transition:background .3s;
+}
+.progress span.active{background:var(--coral)}
+
+/* ===== Конфетти ===== */
+.confetti{
+  position:fixed;
+  width:10px;height:10px;
+  pointer-events:none;
+  z-index:10;
+  animation:confetti 1.4s ease-out forwards;
+}
+@keyframes confetti{
+  0%{transform:translate(0,0) rotate(0);opacity:1}
+  100%{transform:translate(var(--dx),var(--dy)) rotate(720deg);opacity:0}
+}
+
+/* ===== Кнопка включения музыки ===== */
+#musicBtn{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  z-index:20;
+  width:52px;height:52px;
+  border-radius:50%;
+  border:none;
+  background:linear-gradient(135deg,#ff8565,#ff5f3d);
+  color:#fff;
+  font-size:22px;
+  cursor:pointer;
+  box-shadow:0 10px 24px -8px rgba(255,95,61,.7);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  transition:transform .15s ease;
+}
+#musicBtn:active{transform:scale(.94)}
+#musicBtn.show{display:flex}
+#musicBtn.playing{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{
+  0%,100%{box-shadow:0 10px 24px -8px rgba(255,95,61,.7)}
+  50%{box-shadow:0 10px 30px -4px rgba(255,95,61,.95)}
+}
+
+/* ===== Секретный конверт-сюрприз ===== */
+.secret-wrap{
+  margin-top:14px;
+  width:100%;
+  max-width:280px;
+}
+.secret-envelope{
+  position:relative;
+  width:100%;
+  height:64px;
+  border-radius:14px;
+  background:linear-gradient(135deg,#fff2ea,#ffe2d3);
+  border:1.5px solid var(--coral-soft);
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  font-family:'Manrope',sans-serif;
+  font-weight:700;
+  font-size:.95rem;
+  color:var(--coral-dark);
+  transition:transform .2s ease, box-shadow .2s ease;
+  box-shadow:0 8px 20px -10px rgba(255,120,90,.5);
+}
+.secret-envelope:hover{transform:translateY(-2px);box-shadow:0 12px 26px -10px rgba(255,120,90,.7)}
+.secret-envelope .env-ico{font-size:1.4rem}
+.secret-envelope.opened{
+  cursor:default;
+  background:linear-gradient(135deg,#fff8f3,#ffeadf);
+}
+.secret-message{
+  margin-top:10px;
+  width:100%;
+  max-width:280px;
+  background:linear-gradient(135deg,#fffaf6,#fff1e8);
+  border:1.5px solid var(--coral-soft);
+  border-radius:16px;
+  padding:18px 20px;
+  text-align:left;
+  font-family:'Manrope',sans-serif;
+  font-size:.95rem;
+  line-height:1.55;
+  color:var(--text);
+  box-shadow:0 10px 28px -14px rgba(255,120,90,.55);
+  opacity:0;
+  transform:translateY(-8px) scale(.96);
+  max-height:0;
+  overflow:hidden;
+  transition:opacity .45s ease, transform .45s cubic-bezier(.34,1.56,.64,1), max-height .5s ease, padding .3s ease, margin .3s ease;
+  padding-top:0;padding-bottom:0;
+}
+.secret-message.open{
+  opacity:1;
+  transform:translateY(0) scale(1);
+  max-height:400px;
+  padding:18px 20px;
+}
+.secret-message .sign{
+  display:block;
+  margin-top:14px;
+  text-align:right;
+  font-family:'Unbounded',sans-serif;
+  font-weight:700;
+  font-size:.85rem;
+  letter-spacing:.08em;
+  color:var(--coral-dark);
+  text-transform:uppercase;
+}
+.secret-message .sign::before{
+  content:'— ';
+  opacity:.6;
+}
+
+/* ============================================================
+   АДАПТИВ ПОД ТЕЛЕФОН
+   ============================================================ */
+
+/* Обычные телефоны (портрет) */
+@media (max-width:480px){
+  body{padding:0}
+  .stage{
+    border-radius:0;
+    max-width:100%;
+    height:100dvh;
+    box-shadow:none;
+  }
+  #musicBtn{
+    bottom:calc(16px + env(safe-area-inset-bottom, 0px));
+    right:16px;
+    width:48px;height:48px;
+    font-size:20px;
+  }
+}
+
+/* Маленькие телефоны (iPhone SE, старые Android) */
+@media (max-width:380px){
+  .screen{padding:24px 18px;gap:12px}
+  .q{font-size:1.15rem}
+  .pv-image{width:104px;height:104px;font-size:56px}
+  .btn{padding:12px 22px;font-size:.95rem}
+  .pick-btn{padding:12px 16px;font-size:.9rem}
+  .final-emoji{font-size:64px}
+  .final-detail{padding:12px 16px}
+  .final-detail .val{font-size:.95rem}
+  .secret-envelope{height:58px;font-size:.9rem}
+}
+
+/* Низкие экраны (альбомная ориентация, старые телефоны) */
+@media (max-height:700px){
+  .screen{padding:22px 18px;gap:10px}
+  .pv-image{width:92px;height:92px;font-size:50px}
+  .q{font-size:1.15rem}
+  .final-emoji{font-size:60px}
+  .btn{padding:12px 22px}
+}
+
+/* Очень низкие экраны — даём скроллу */
+@media (max-height:560px){
+  .screen{
+    justify-content:flex-start;
+    padding-top:40px;
+    padding-bottom:40px;
+  }
+}
+
+/* Альбомная ориентация на телефоне */
+@media (orientation:landscape) and (max-height:500px){
+  body{align-items:flex-start;padding:8px}
+  .stage{max-width:640px;border-radius:20px;height:auto;min-height:100dvh}
+  .screen{position:relative;min-height:auto;padding:32px 24px}
+  .screen.hidden{position:absolute}
+}
+
+/* Отступ под «чёлку» на iPhone */
+@supports (padding: max(0px)){
+  .screen{
+    padding-top:max(32px, env(safe-area-inset-top, 32px));
+    padding-bottom:max(32px, env(safe-area-inset-bottom, 32px));
+  }
+}
+</style>
+</head>
+<body>
+
+<div id="petals" aria-hidden="true"></div>
+
+<!-- Фоновая музыка -->
+<audio id="bgMusic" loop preload="auto" src="music.mp3"></audio>
+<button id="musicBtn" type="button" aria-label="Включить музыку" title="Включить музыку">🔊</button>
+
+<div class="stage">
+  <div class="progress" id="progress">
+    <span class="active"></span>
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+
+  <!-- ЭКРАН 1: Вопрос -->
+  <div class="screen" id="screen1">
+    <div class="pv-image">💌</div>
+    <div class="q">Надя, пойдёшь со мной на свидание?</div>
+    <div class="answers" id="answers1">
+      <button class="btn btn-yes" id="yesBtn">Да! 😍</button>
+      <button class="btn btn-no" id="noBtn">Нет</button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 2: Подтверждение (без второй строки) -->
+  <div class="screen hidden" id="screen2">
+    <div class="pv-image">🥰</div>
+    <div class="q">Подожди, ты действительно сказала «да»? 😍</div>
+    <button class="btn btn-yes" id="confirmBtn">Да, да, ДА!</button>
+  </div>
+
+  <!-- ЭКРАН 3: Дата и время -->
+  <div class="screen hidden" id="screen3">
+    <div class="pv-image">📅</div>
+    <div class="q">Когда тебе удобно? 🗓️</div>
+    <div class="picker-list">
+      <input type="date" id="dateInput">
+      <input type="time" id="timeInput">
+    </div>
+    <button class="btn btn-yes" id="dateBtn">Подтвердить 💫</button>
+  </div>
+
+  <!-- ЭКРАН 4: Активность (без «Пикник на набережной») -->
+  <div class="screen hidden" id="screen4">
+    <div class="pv-image">🎯</div>
+    <div class="q">Чем займёмся? 😋</div>
+    <div class="picker-list" id="activityList">
+      <button class="pick-btn" data-act="ужин в уютном ресторане" data-emoji="🍽️">
+        <span class="emoji">🍽️</span> Ужин в уютном ресторане
+      </button>
+      <button class="pick-btn" data-act="кино" data-emoji="🎬">
+        <span class="emoji">🎬</span> Кино
+      </button>
+      <button class="pick-btn" data-act="прогулка по парку" data-emoji="🌳">
+        <span class="emoji">🌳</span> Прогулка по парку
+      </button>
+      <button class="pick-btn" data-act="кофе в кафе" data-emoji="☕">
+        <span class="emoji">☕</span> Кофе в кафе
+      </button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН 5: Финал + секретный сюрприз -->
+  <div class="screen hidden" id="screen5">
+    <div class="final-emoji">🎉</div>
+    <div class="q">Ура! Это свидание 💛</div>
+
+    <div class="final-detail">
+      <div class="lbl">Когда</div>
+      <div class="val" id="finalDate">—</div>
+    </div>
+    <div class="final-detail">
+      <div class="lbl">Чем займёмся</div>
+      <div class="val" id="finalActivity">—</div>
+    </div>
+
+    <!-- Секретный конверт -->
+    <div class="secret-wrap">
+      <button class="secret-envelope" id="secretEnvelope" type="button">
+        <span class="env-ico">💌</span>
+        <span id="secretEnvelopeText">Открыть секретный сюрприз</span>
+      </button>
+      <div class="secret-message" id="secretMessage" aria-live="polite">
+        <span id="secretMessageText">
+          Я очень ждал этого момента и очень рад, что ты согласилась.
+          Обещаю, что этот вечер запомнится нам надолго ✨
+        </span>
+        <span class="sign">ДИНАСТИЯЯЯЯЯ</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ Фоновая музыка (устойчивая версия) ============ */
+(function initMusic(){
+  const audio = document.getElementById('bgMusic');
+  const btn   = document.getElementById('musicBtn');
+  if(!audio || !btn) return;
+  let started = false;
+
+  audio.volume = 0.45;
+
+  audio.addEventListener('error', () => {
+    console.warn('Музыка не загрузилась:', audio.src);
+    btn.style.display = 'none';
+  }, true);
+
+  function tryPlay(){
+    try {
+      const p = audio.play();
+      if (p && typeof p.then === 'function'){
+        p.then(() => {
+          started = true;
+          btn.classList.add('playing');
+          btn.classList.remove('show');
+        }).catch(() => {
+          if(!started) btn.classList.add('show');
+        });
+      }
+    } catch(e){
+      btn.classList.add('show');
+    }
+  }
+
+  tryPlay();
+
+  btn.addEventListener('click', () => {
+    audio.play().then(() => {
+      started = true;
+      btn.classList.add('playing');
+      btn.classList.remove('show');
+    }).catch(() => { btn.textContent = '❌'; });
+  });
+
+  const onFirstInteraction = () => {
+    if(!started){
+      audio.play().then(() => {
+        started = true;
+        btn.classList.add('playing');
+        btn.classList.remove('show');
+      }).catch(() => {});
+    }
+    document.removeEventListener('click', onFirstInteraction);
+    document.removeEventListener('touchstart', onFirstInteraction);
+    document.removeEventListener('keydown', onFirstInteraction);
+  };
+  document.addEventListener('click', onFirstInteraction);
+  document.addEventListener('touchstart', onFirstInteraction);
+  document.addEventListener('keydown', onFirstInteraction);
+})();
+
+/* ============ Лепестки на фоне ============ */
+(function spawnPetals(){
+  const host = document.getElementById('petals');
+  const isMobile = window.matchMedia && matchMedia('(max-width: 640px)').matches;
+  const count = isMobile ? 12 : 18;
+  for(let i = 0; i < count; i++){
+    const p = document.createElement('span');
+    p.className = 'petal';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (6 + Math.random() * 8) + 's';
+    p.style.animationDelay = (Math.random() * 8) + 's';
+    const size = 8 + Math.random() * 10;
+    p.style.width = size + 'px';
+    p.style.height = size + 'px';
+    p.style.opacity = 0.3 + Math.random() * 0.4;
+    host.appendChild(p);
+  }
+})();
+
+/* ============ Управление экранами ============ */
+const screens = {
+  1: document.getElementById('screen1'),
+  2: document.getElementById('screen2'),
+  3: document.getElementById('screen3'),
+  4: document.getElementById('screen4'),
+  5: document.getElementById('screen5'),
+};
+const progressDots = document.querySelectorAll('#progress span');
+
+function goTo(n){
+  Object.values(screens).forEach(s => s.classList.add('hidden'));
+  screens[n].classList.remove('hidden');
+  progressDots.forEach((d, i) => d.classList.toggle('active', i === n - 1));
+}
+
+/* ============ Взрыв сердец ============ */
+function heartBurst(origin){
+  const rect = origin.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const hearts = ['💖','💘','💝','❤️','💕','💗'];
+  for(let i = 0; i < 16; i++){
+    const h = document.createElement('span');
+    h.className = 'heart-burst';
+    h.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+    h.style.left = cx + 'px';
+    h.style.top = cy + 'px';
+    const angle = (Math.PI * 2 * i) / 16 + Math.random() * 0.4;
+    const dist = 90 + Math.random() * 120;
+    h.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+    h.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 1100);
+  }
+}
+
+/* ============ Конфетти ============ */
+function confettiBurst(){
+  const colors = ['#ff8565','#ffb8a3','#ffd9cc','#ffe066','#ff5f3d','#fff5ef'];
+  for(let i = 0; i < 40; i++){
+    const c = document.createElement('span');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.top = '40vh';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    c.style.setProperty('--dx', (Math.random() - 0.5) * 300 + 'px');
+    c.style.setProperty('--dy', (Math.random() - 1.2) * 350 + 'px');
+    c.style.animationDelay = (Math.random() * 0.3) + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 1800);
+  }
+}
+
+/* ============ Кнопка «Нет» убегает ============ */
+const noBtn = document.getElementById('noBtn');
+let noAttempts = 0;
+function dodge(){
+  noAttempts++;
+  const maxX = 140, maxY = 60;
+  const dx = (Math.random() - 0.5) * maxX * 2;
+  const dy = (Math.random() - 0.5) * maxY * 2;
+  noBtn.style.transform = `translate(${dx}px, ${dy}px) scale(${Math.max(0.55, 1 - noAttempts * 0.08)})`;
+  noBtn.style.opacity = Math.max(0.15, 1 - noAttempts * 0.12);
+  if(noAttempts >= 8) noBtn.style.display = 'none';
+}
+noBtn.addEventListener('mouseenter', dodge);
+noBtn.addEventListener('click', dodge);
+noBtn.addEventListener('touchstart', (e) => { e.preventDefault(); dodge(); }, {passive: false});
+
+/* ============ Переходы ============ */
+let selectedDate = '';
+let selectedTime = '';
+
+document.getElementById('yesBtn').addEventListener('click', (e) => {
+  heartBurst(e.currentTarget);
+  setTimeout(() => goTo(2), 350);
+});
+document.getElementById('confirmBtn').addEventListener('click', () => goTo(3));
+
+document.getElementById('dateBtn').addEventListener('click', () => {
+  const d = document.getElementById('dateInput').value;
+  const t = document.getElementById('timeInput').value;
+  if(!d || !t){
+    alert('Выбери, пожалуйста, дату и время 💫');
+    return;
+  }
+  selectedDate = d;
+  selectedTime = t;
+  goTo(4);
+});
+
+document.querySelectorAll('#activityList .pick-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const activity = btn.dataset.act;
+    const dateObj = new Date(selectedDate + 'T' + selectedTime);
+    const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+    const dateStr = `${dateObj.getDate()} ${months[dateObj.getMonth()]}, ${selectedTime}`;
+    document.getElementById('finalDate').textContent = dateStr;
+    document.getElementById('finalActivity').textContent = activity;
+    goTo(5);
+    confettiBurst();
+  });
+});
+
+/* ============ Секретный сюрприз ============ */
+const secretEnvelope = document.getElementById('secretEnvelope');
+const secretMessage  = document.getElementById('secretMessage');
+const secretEnvelopeText = document.getElementById('secretEnvelopeText');
+
+secretEnvelope.addEventListener('click', () => {
+  if (secretEnvelope.classList.contains('opened')) return;
+  secretEnvelope.classList.add('opened');
+  secretMessage.classList.add('open');
+  secretEnvelopeText.textContent = 'Сюрприз открыт ✨';
+  heartBurst(secretEnvelope);
+});
+</script>
+</body>
+</html>
